@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SyberHack SL Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#07070e;
+  --ink2:#0f0f1c;
+  --panel:#141424;
+  --rim:#252540;
+  --fog:#3a3a60;
+  --text:#eeeeff;
+  --dim:#8888bb;
+  --yt:#ff2d2d;
+  --fb:#2d7fff;
+  --tt:#00f2ea;
+  --gold:#f5c842;
+  --cream:#fffbe8;
+  --glow-yt:rgba(255,45,45,.35);
+  --glow-fb:rgba(45,127,255,.35);
+  --glow-tt:rgba(0,242,234,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--ink);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── FILM-GRAIN OVERLAY ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:.6;
+}
+
+/* ── SCANLINE BG ── */
+.scanlines{
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);
+  pointer-events:none;z-index:9998;
+}
+
+/* ── TOPBAR ── */
+#topbar{
+  position:sticky;top:0;z-index:500;
+  background:rgba(7,7,14,.88);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--rim);
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:0 36px;height:64px;
+}
+.wordmark{
+  font-family:'Anton',sans-serif;
+  font-size:1.55rem;letter-spacing:4px;
+  color:var(--cream);
+  text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;
+}
+.wordmark .dot{
+  width:9px;height:9px;
+  background:var(--gold);
+  border-radius:50%;
+  box-shadow:0 0 10px var(--gold);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+.topbar-r{display:flex;align-items:center;gap:14px;}
+.avatar-wrap{
+  position:relative;cursor:default;
+  width:40px;height:40px;
+}
+.avatar-wrap.admin-can{cursor:pointer;}
+.avatar-wrap img,.avatar-ring{
+  width:40px;height:40px;border-radius:50%;
+  object-fit:cover;
+  border:2px solid var(--rim);
+  background:var(--panel);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;transition:border-color .25s;
+}
+.avatar-wrap.admin-can:hover .avatar-ring{border-color:var(--gold);}
+.avatar-ring{position:relative;}
+.avatar-ring::after{
+  content:'';position:absolute;inset:-4px;
+  border-radius:50%;
+  border:2px solid transparent;
+  transition:border-color .25s;
+}
+.avatar-wrap.admin-can:hover .avatar-ring::after{border-color:var(--gold);}
+
+.pin-btn{
+  display:flex;align-items:center;gap:7px;
+  background:none;border:1px solid var(--rim);
+  color:var(--dim);
+  border-radius:8px;padding:8px 16px;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;
+  cursor:pointer;transition:all .2s;
+  letter-spacing:.5px;
+}
+.pin-btn:hover{border-color:var(--fog);color:var(--text);}
+.pin-btn.active{border-color:var(--gold);color:var(--gold);}
+.admin-chip{
+  display:none;align-items:center;gap:5px;
+  background:rgba(245,200,66,.12);
+  border:1px solid rgba(245,200,66,.3);
+  border-radius:20px;padding:4px 12px;
+  font-size:.75rem;font-weight:500;color:var(--gold);letter-spacing:1px;
+}
+#adminChip.visible{display:flex;}
+
+/* ── HOME ── */
+#home{
+  min-height:calc(100vh - 64px);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:80px 24px 60px;
+  position:relative;
+}
+.ambient{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;
+}
+.orb1{width:500px;height:500px;background:var(--yt);top:-100px;left:-150px;animation:drift1 12s ease-in-out infinite alternate;}
+.orb2{width:400px;height:400px;background:var(--fb);bottom:-80px;right:-100px;animation:drift2 15s ease-in-out infinite alternate;}
+.orb3{width:300px;height:300px;background:var(--tt);top:40%;left:50%;transform:translate(-50%,-50%);animation:drift3 10s ease-in-out infinite alternate;}
+@keyframes drift1{to{transform:translate(60px,40px);}}
+@keyframes drift2{to{transform:translate(-40px,-60px);}}
+@keyframes drift3{to{transform:translate(-50px,30px);opacity:.1;}}
+
+.kicker{
+  font-size:.72rem;letter-spacing:6px;color:var(--dim);
+  text-transform:uppercase;margin-bottom:18px;
+  border:1px solid var(--rim);border-radius:20px;padding:5px 16px;
+}
+.headline{
+  font-family:'Anton',sans-serif;
+  font-size:clamp(3.8rem,10vw,8.5rem);
+  letter-spacing:2px;text-align:center;
+  line-height:.92;
+  color:var(--cream);
+  text-shadow:0 0 80px rgba(255,251,232,.08);
+  margin-bottom:24px;
+}
+.headline em{
+  font-style:normal;
+  -webkit-text-stroke:1.5px var(--cream);
+  color:transparent;
+}
+.sub{
+  color:var(--dim);text-align:center;
+  max-width:440px;line-height:1.7;
+  font-size:1rem;font-weight:300;
+  margin-bottom:70px;
+}
+
+/* ── CATEGORY CARDS ── */
+.cat-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;width:100%;max-width:900px;
+}
+.cat-card{
+  position:relative;overflow:hidden;
+  border-radius:18px;
+  border:1px solid var(--rim);
+  background:var(--panel);
+  padding:0;
+  cursor:pointer;
+  transition:transform .3s cubic-bezier(.2,.8,.3,1),border-color .3s,box-shadow .3s;
+  aspect-ratio:4/5;
+  display:flex;flex-direction:column;
+  justify-content:flex-end;
+}
+.cat-card:hover{transform:translateY(-8px) scale(1.02);}
+.cat-card.yt:hover{border-color:var(--yt);box-shadow:0 20px 60px var(--glow-yt);}
+.cat-card.fb:hover{border-color:var(--fb);box-shadow:0 20px 60px var(--glow-fb);}
+.cat-card.tt:hover{border-color:var(--tt);box-shadow:0 20px 60px var(--glow-tt);}
+
+.cat-bg{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:5.5rem;
+  transition:transform .4s ease,filter .4s;
+  filter:grayscale(.6);
+}
+.cat-card:hover .cat-bg{transform:scale(1.1);filter:grayscale(0);}
+
+.cat-stripe{
+  position:absolute;top:0;left:0;right:0;height:3px;
+  transition:opacity .3s;opacity:.6;
+}
+.cat-card.yt .cat-stripe{background:var(--yt);}
+.cat-card.fb .cat-stripe{background:var(--fb);}
+.cat-card.tt .cat-stripe{background:var(--tt);}
+.cat-card:hover .cat-stripe{opacity:1;}
+
+.cat-info{
+  position:relative;
+  padding:20px 22px;
+  background:linear-gradient(0deg,rgba(7,7,14,.95) 60%,transparent);
+  z-index:2;
+}
+.cat-platform{
+  font-family:'Anton',sans-serif;
+  font-size:1.6rem;letter-spacing:2px;
+  line-height:1;margin-bottom:5px;
+}
+.cat-card.yt .cat-platform{color:var(--yt);}
+.cat-card.fb .cat-platform{color:var(--fb);}
+.cat-card.tt .cat-platform{color:var(--tt);}
+.cat-videos{font-size:.8rem;color:var(--dim);}
+.cat-arrow{
+  position:absolute;right:20px;bottom:22px;
+  font-size:1.1rem;color:var(--fog);
+  transition:color .3s,transform .3s;
+}
+.cat-card:hover .cat-arrow{color:var(--text);transform:translate(3px,-3px);}
+
+/* ── CATEGORY PAGE ── */
+#catpage{display:none;padding:40px 36px 80px;max-width:1280px;margin:0 auto;}
+.back{
+  display:inline-flex;align-items:center;gap:8px;
+  background:none;border:none;color:var(--dim);
+  font-family:'DM Sans',sans-serif;font-size:.9rem;
+  cursor:pointer;margin-bottom:36px;
+  transition:color .2s;padding:0;
+}
+.back:hover{color:var(--text);}
+
+.page-header{
+  display:flex;align-items:flex-end;
+  justify-content:space-between;
+  margin-bottom:44px;
+  gap:16px;flex-wrap:wrap;
+}
+.page-header-l{display:flex;align-items:center;gap:16px;}
+.page-icon{font-size:2.8rem;}
+.page-title{
+  font-family:'Anton',sans-serif;
+  font-size:clamp(2.2rem,6vw,4rem);
+  letter-spacing:2px;line-height:1;
+}
+.add-btn{
+  display:flex;align-items:center;gap:7px;
+  background:var(--gold);color:var(--ink);
+  border:none;border-radius:10px;
+  padding:12px 22px;
+  font-family:'DM Sans',sans-serif;font-weight:500;
+  font-size:.92rem;cursor:pointer;
+  transition:opacity .2s,transform .2s;
+  white-space:nowrap;
+}
+.add-btn:hover{opacity:.88;transform:translateY(-1px);}
+
+/* ── VIDEO GRID ── */
+.vgrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
+  gap:22px;
+}
+.vcard{
+  background:var(--panel);
+  border:1px solid var(--rim);
+  border-radius:14px;overflow:hidden;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+}
+.vcard:hover{transform:translateY(-4px);}
+.vcard.yt:hover{border-color:rgba(255,45,45,.4);box-shadow:0 12px 40px rgba(255,45,45,.12);}
+.vcard.fb:hover{border-color:rgba(45,127,255,.4);box-shadow:0 12px 40px rgba(45,127,255,.12);}
+.vcard.tt:hover{border-color:rgba(0,242,234,.4);box-shadow:0 12px 40px rgba(0,242,234,.12);}
+
+.thumb-wrap{
+  position:relative;aspect-ratio:16/9;
+  background:var(--ink2);overflow:hidden;
+}
+.thumb-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.vcard:hover .thumb-wrap img{transform:scale(1.04);}
+.thumb-ph{
+  width:100%;height:100%;display:flex;
+  align-items:center;justify-content:center;
+  font-size:2.8rem;color:var(--rim);
+}
+.change-thumb-btn{
+  position:absolute;bottom:8px;right:8px;
+  background:rgba(7,7,14,.85);
+  border:1px solid var(--fog);
+  border-radius:7px;color:var(--dim);
+  font-size:.75rem;padding:5px 10px;
+  cursor:pointer;transition:all .2s;
+  font-family:'DM Sans',sans-serif;
+  backdrop-filter:blur(4px);
+}
+.change-thumb-btn:hover{background:var(--gold);color:var(--ink);border-color:var(--gold);}
+
+.vcard-body{padding:16px 18px 18px;}
+.vcard-title{font-weight:500;font-size:.98rem;line-height:1.4;margin-bottom:8px;}
+.edit-title{
+  width:100%;background:var(--ink2);
+  border:1px solid var(--fog);border-radius:7px;
+  padding:7px 11px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:.95rem;
+  outline:none;transition:border-color .2s;margin-bottom:8px;
+}
+.edit-title:focus{border-color:var(--gold);}
+.edit-url{
+  width:100%;background:var(--ink2);
+  border:1px solid var(--rim);border-radius:7px;
+  padding:7px 11px;color:var(--dim);
+  font-family:'DM Sans',sans-serif;font-size:.8rem;
+  outline:none;transition:border-color .2s;margin-bottom:10px;
+}
+.edit-url:focus{border-color:var(--fog);}
+.vlink{
+  font-size:.8rem;color:var(--fog);
+  display:inline-flex;align-items:center;gap:5px;
+  text-decoration:none;margin-bottom:12px;
+  transition:color .2s;
+}
+.vlink:hover{color:var(--dim);}
+
+/* ── STARS ── */
+.stars-row{display:flex;align-items:center;gap:4px;margin-bottom:4px;}
+.star{
+  font-size:1.25rem;cursor:pointer;
+  transition:transform .15s;
+  display:inline-block;color:var(--rim);
+  line-height:1;
+}
+.star.lit{color:var(--gold);text-shadow:0 0 8px rgba(245,200,66,.5);}
+.star:hover{transform:scale(1.25);}
+.rating-info{font-size:.78rem;color:var(--dim);}
+
+.admin-row{display:flex;gap:8px;margin-top:14px;}
+.edit-btn{
+  flex:1;background:rgba(245,200,66,.12);
+  border:1px solid rgba(245,200,66,.25);
+  color:var(--gold);border-radius:8px;
+  padding:8px;font-family:'DM Sans',sans-serif;
+  font-size:.85rem;cursor:pointer;transition:all .2s;
+}
+.edit-btn:hover{background:rgba(245,200,66,.2);}
+.save-btn{
+  flex:1;background:var(--gold);color:var(--ink);
+  border:none;border-radius:8px;padding:8px;
+  font-family:'DM Sans',sans-serif;font-weight:500;
+  font-size:.85rem;cursor:pointer;transition:opacity .2s;
+}
+.save-btn:hover{opacity:.85;}
+.del-btn{
+  background:rgba(255,60,60,.1);
+  border:1px solid rgba(255,60,60,.2);
+  color:#ff7070;border-radius:8px;
+  padding:8px 13px;cursor:pointer;
+  font-size:.85rem;transition:all .2s;
+}
+.del-btn:hover{background:rgba(255,60,60,.2);}
+
+/* ── EMPTY STATE ── */
+.empty{
+  grid-column:1/-1;
+  text-align:center;padding:80px 24px;
+}
+.empty-icon{font-size:4rem;margin-bottom:16px;filter:grayscale(.5);}
+.empty-text{color:var(--dim);font-size:1rem;font-weight:300;}
+
+/* ── MODALS ── */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(7,7,14,.88);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  z-index:800;
+  animation:ovIn .2s ease;
+}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--panel);
+  border:1px solid var(--rim);
+  border-radius:20px;
+  padding:40px 36px;
+  width:min(440px,92vw);
+  animation:modIn .25s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes modIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-title{
+  font-family:'Anton',sans-serif;
+  font-size:1.9rem;letter-spacing:2px;
+  text-align:center;margin-bottom:6px;
+}
+.modal-sub{color:var(--dim);font-size:.9rem;text-align:center;margin-bottom:28px;line-height:1.6;}
+
+/* PIN PAD */
+.pin-display{
+  display:flex;justify-content:center;gap:10px;
+  margin-bottom:28px;
+}
+.pin-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--fog);
+  transition:all .2s;
+}
+.pin-dot.filled{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px rgba(245,200,66,.5);}
+.pin-dot.err{background:var(--yt);border-color:var(--yt);animation:shake .3s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.numpad{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin-bottom:16px;
+}
+.nkey{
+  background:var(--ink2);border:1px solid var(--rim);
+  border-radius:12px;padding:16px 10px;
+  font-family:'Anton',sans-serif;font-size:1.4rem;
+  color:var(--text);cursor:pointer;
+  transition:all .15s;text-align:center;
+  letter-spacing:1px;
+}
+.nkey:hover{background:var(--panel2,#1e1e32);border-color:var(--fog);transform:scale(.96);}
+.nkey:active{transform:scale(.92);}
+.nkey.del{
+  font-family:'DM Sans',sans-serif;
+  font-size:1rem;color:var(--dim);
+}
+.nkey.zero{grid-column:2;}
+.pin-cancel{
+  width:100%;background:none;border:1px solid var(--rim);
+  border-radius:10px;padding:11px;color:var(--dim);
+  font-family:'DM Sans',sans-serif;cursor:pointer;
+  transition:all .2s;font-size:.9rem;
+}
+.pin-cancel:hover{border-color:var(--fog);color:var(--text);}
+
+/* ADD VIDEO MODAL */
+.form-group{margin-bottom:16px;}
+.form-label{font-size:.8rem;letter-spacing:1px;color:var(--dim);text-transform:uppercase;display:block;margin-bottom:7px;}
+.form-input{
+  width:100%;background:var(--ink2);
+  border:1px solid var(--rim);border-radius:10px;
+  padding:12px 15px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:.95rem;
+  outline:none;transition:border-color .2s;
+}
+.form-input:focus{border-color:var(--gold);}
+.thumb-prev{
+  width:100%;aspect-ratio:16/9;
+  background:var(--ink2);border-radius:10px;
+  overflow:hidden;display:flex;align-items:center;
+  justify-content:center;color:var(--fog);font-size:.88rem;
+  margin-top:8px;
+}
+.thumb-prev img{width:100%;height:100%;object-fit:cover;}
+.modal-actions{display:flex;gap:10px;margin-top:24px;}
+.btn-gold{
+  flex:1;background:var(--gold);color:var(--ink);
+  border:none;border-radius:10px;padding:13px;
+  font-family:'DM Sans',sans-serif;font-weight:500;
+  font-size:.95rem;cursor:pointer;transition:opacity .2s;
+}
+.btn-gold:hover{opacity:.88;}
+.btn-ghost{
+  flex:1;background:none;border:1px solid var(--rim);
+  border-radius:10px;padding:13px;color:var(--dim);
+  font-family:'DM Sans',sans-serif;font-size:.95rem;
+  cursor:pointer;transition:all .2s;
+}
+.btn-ghost:hover{border-color:var(--fog);color:var(--text);}
+
+/* ── SIGNUP BANNER ── */
+#signupBanner{
+  position:fixed;bottom:0;left:0;right:0;
+  background:linear-gradient(90deg,var(--ink2),#0f0f20);
+  border-top:1px solid var(--rim);
+  padding:20px 36px;z-index:700;
+  display:none;
+  animation:slideUp .4s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.banner-inner{
+  max-width:700px;margin:0 auto;
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.banner-text h3{font-family:'Anton',sans-serif;font-size:1.2rem;letter-spacing:1px;margin-bottom:2px;}
+.banner-text p{font-size:.83rem;color:var(--dim);font-weight:300;}
+.banner-form{display:flex;gap:10px;flex:1;min-width:240px;}
+.banner-input{
+  flex:1;background:var(--ink);border:1px solid var(--fog);
+  border-radius:8px;padding:10px 14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;
+}
+.banner-input:focus{border-color:var(--gold);}
+.banner-sub{
+  background:var(--gold);color:var(--ink);border:none;
+  border-radius:8px;padding:10px 20px;
+  font-family:'DM Sans',sans-serif;font-weight:500;
+  cursor:pointer;white-space:nowrap;transition:opacity .2s;
+}
+.banner-sub:hover{opacity:.88;}
+.banner-dismiss{
+  background:none;border:none;color:var(--fog);
+  font-size:1.3rem;cursor:pointer;margin-left:auto;
+  transition:color .2s;padding:0 4px;
+}
+.banner-dismiss:hover{color:var(--dim);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--panel);border:1px solid var(--rim);
+  border-radius:10px;padding:12px 20px;
+  font-size:.88rem;z-index:1000;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  animation:slideUp .3s ease;
+  pointer-events:none;
+}
+
+/* ── VIDEO PLAYER MODAL ── */
+#playerModal{
+  position:fixed;inset:0;
+  background:rgba(4,4,10,.96);
+  backdrop-filter:blur(20px);
+  display:none;align-items:center;justify-content:center;
+  z-index:900;flex-direction:column;
+  animation:ovIn .2s ease;
+}
+#playerModal.open{display:flex;}
+.player-close{
+  position:absolute;top:20px;right:24px;
+  background:rgba(255,255,255,.08);border:1px solid var(--rim);
+  border-radius:50%;width:42px;height:42px;
+  color:var(--dim);font-size:1.3rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;z-index:2;
+}
+.player-close:hover{background:rgba(255,255,255,.15);color:var(--text);}
+.player-title-bar{
+  font-family:'Anton',sans-serif;
+  font-size:1.1rem;letter-spacing:1.5px;
+  color:var(--cream);margin-bottom:16px;
+  max-width:min(860px,92vw);width:100%;
+  padding:0 4px;
+}
+.player-frame-wrap{
+  width:min(860px,92vw);
+  aspect-ratio:16/9;
+  background:#000;border-radius:14px;overflow:hidden;
+  box-shadow:0 0 80px rgba(0,0,0,.8);
+  position:relative;
+}
+.player-frame-wrap iframe{width:100%;height:100%;border:none;}
+.player-fallback{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:14px;color:var(--dim);font-size:.95rem;
+}
+.player-open-link{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold);color:var(--ink);
+  border-radius:9px;padding:11px 22px;
+  font-family:'DM Sans',sans-serif;font-weight:500;
+  text-decoration:none;font-size:.95rem;
+  transition:opacity .2s;
+}
+.player-open-link:hover{opacity:.85;}
+.player-hint{font-size:.78rem;color:var(--fog);margin-top:6px;}
+
+/* ── THUMBNAIL UPLOAD ── */
+.thumb-upload-area{
+  border:2px dashed var(--rim);border-radius:10px;
+  padding:20px;text-align:center;cursor:pointer;
+  transition:border-color .2s,background .2s;
+  margin-top:8px;position:relative;
+}
+.thumb-upload-area:hover{border-color:var(--fog);background:rgba(255,255,255,.02);}
+.thumb-upload-area.has-img{border-style:solid;border-color:var(--gold);padding:0;overflow:hidden;}
+.thumb-upload-area img{width:100%;display:block;border-radius:8px;}
+.thumb-upload-area .upload-label{
+  font-size:.85rem;color:var(--dim);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.thumb-upload-area .upload-icon{font-size:1.8rem;}
+.thumb-upload-area input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
+}
+.thumb-clear{
+  position:absolute;top:6px;right:6px;
+  background:rgba(7,7,14,.8);border:1px solid var(--rim);
+  border-radius:6px;color:var(--dim);font-size:.75rem;
+  padding:3px 8px;cursor:pointer;transition:all .2s;z-index:2;
+}
+.thumb-clear:hover{background:rgba(255,60,60,.2);color:#ff7070;border-color:rgba(255,60,60,.3);}
+
+/* ── PLAY BUTTON OVERLAY ON CARD ── */
+.play-overlay{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .25s;
+  background:rgba(7,7,14,.45);
+  cursor:pointer;
+}
+.thumb-wrap:hover .play-overlay{opacity:1;}
+.play-circle{
+  width:56px;height:56px;border-radius:50%;
+  background:rgba(255,255,255,.15);
+  backdrop-filter:blur(6px);
+  border:2px solid rgba(255,255,255,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;
+  transform:scale(.9);transition:transform .2s;
+}
+.thumb-wrap:hover .play-circle{transform:scale(1);}
+
+/* ── UTILS ── */
+@media(max-width:700px){
+  .cat-row{grid-template-columns:1fr;gap:14px;}
+  .cat-card{aspect-ratio:5/2;}
+  #catpage{padding:24px 18px 60px;}
+  #topbar{padding:0 18px;}
+  #signupBanner{padding:16px 18px;}
+}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="wordmark"><div class="dot"></div>SYBERHACK SL HUB</div>
+  <div class="topbar-r">
+    <div class="admin-chip" id="adminChip">★ ADMIN</div>
+    <div class="avatar-wrap" id="avatarWrap" title="Profile picture" onclick="handleAvatarClick()">
+      <div class="avatar-ring" id="avatarEl" style="display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🎬</div>
+    </div>
+    <button class="pin-btn" id="pinBtn" onclick="openPinModal()">
+      <span id="pinIcon">⬡</span> <span id="pinLabel">Admin</span>
+    </button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home">
+  <div class="ambient">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="kicker">Media Entertainment Showcase</div>
+  <h1 class="headline">SYBERHACK<br><em>SL HUB</em></h1>
+  <p class="sub">Hand-picked videos from across the internet. One place. Every platform.</p>
+  <div class="cat-row">
+    <div class="cat-card yt" onclick="openCat('youtube')">
+      <div class="cat-bg">▶</div>
+      <div class="cat-stripe"></div>
+      <div class="cat-info">
+        <div class="cat-platform">YouTube</div>
+        <div class="cat-videos" id="cnt-youtube">0 videos</div>
+      </div>
+      <div class="cat-arrow">↗</div>
+    </div>
+    <div class="cat-card fb" onclick="openCat('facebook')">
+      <div class="cat-bg">𝓕</div>
+      <div class="cat-stripe"></div>
+      <div class="cat-info">
+        <div class="cat-platform">Facebook</div>
+        <div class="cat-videos" id="cnt-facebook">0 videos</div>
+      </div>
+      <div class="cat-arrow">↗</div>
+    </div>
+    <div class="cat-card tt" onclick="openCat('tiktok')">
+      <div class="cat-bg">♪</div>
+      <div class="cat-stripe"></div>
+      <div class="cat-info">
+        <div class="cat-platform">TikTok</div>
+        <div class="cat-videos" id="cnt-tiktok">0 videos</div>
+      </div>
+      <div class="cat-arrow">↗</div>
+    </div>
+  </div>
+</div>
+
+<!-- CAT PAGE -->
+<div id="catpage">
+  <button class="back" onclick="goHome()">← Back</button>
+  <div class="page-header">
+    <div class="page-header-l">
+      <span class="page-icon" id="pageIcon"></span>
+      <h1 class="page-title" id="pageTitle"></h1>
+    </div>
+    <button class="add-btn" id="addBtn" style="display:none" onclick="openAddModal()">＋ Add Video</button>
+  </div>
+  <div class="vgrid" id="vgrid"></div>
+</div>
+
+<!-- SIGNUP BANNER -->
+<div id="signupBanner">
+  <div class="banner-inner">
+    <div class="banner-text">
+      <h3>JOIN THE VAULT</h3>
+      <p>Get notified when new content drops. No spam, ever.</p>
+    </div>
+    <div class="banner-form">
+      <input class="banner-input" type="email" id="signupEmail" placeholder="your@email.com"/>
+      <button class="banner-sub" onclick="doSignup()">Subscribe</button>
+    </div>
+    <button class="banner-dismiss" onclick="dismissBanner()" title="Dismiss">×</button>
+  </div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="overlay" id="pinModal" style="display:none" onclick="closePinOverlay(event)">
+  <div class="modal">
+    <div class="modal-title" id="pinModalTitle">ADMIN ACCESS</div>
+    <p class="modal-sub" id="pinModalSub">Enter your 4-digit PIN to unlock admin controls</p>
+    <div class="pin-display" id="pinDisplay">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="numpad">
+      <div class="nkey" onclick="pinKey('1')">1</div>
+      <div class="nkey" onclick="pinKey('2')">2</div>
+      <div class="nkey" onclick="pinKey('3')">3</div>
+      <div class="nkey" onclick="pinKey('4')">4</div>
+      <div class="nkey" onclick="pinKey('5')">5</div>
+      <div class="nkey" onclick="pinKey('6')">6</div>
+      <div class="nkey" onclick="pinKey('7')">7</div>
+      <div class="nkey" onclick="pinKey('8')">8</div>
+      <div class="nkey" onclick="pinKey('9')">9</div>
+      <div class="nkey zero" onclick="pinKey('0')">0</div>
+      <div class="nkey del" onclick="pinBackspace()">⌫</div>
+    </div>
+    <button class="pin-cancel" onclick="document.getElementById('pinModal').style.display='none';pinEntry=''">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD VIDEO MODAL -->
+<div class="overlay" id="addModal" style="display:none" onclick="closeAddOverlay(event)">
+  <div class="modal" style="width:min(500px,94vw)">
+    <div class="modal-title">ADD VIDEO</div>
+    <p class="modal-sub">Paste a URL and fill in the details</p>
+    <div class="form-group">
+      <label class="form-label">Video URL</label>
+      <input class="form-input" type="url" id="newUrl" placeholder="https://youtube.com/watch?v=..." oninput="liveThumbPreview()"/>
+      <div class="thumb-prev" id="newThumbPrev">Thumbnail preview</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Custom Thumbnail (optional — upload or auto-detected)</label>
+      <div class="thumb-upload-area" id="newThumbUploadArea">
+        <div class="upload-label">
+          <span class="upload-icon">🖼</span>
+          <span>Click to upload an image</span>
+          <span style="font-size:.75rem;color:var(--fog)">JPG, PNG, WEBP supported</span>
+        </div>
+        <input type="file" accept="image/*" id="newThumbFile" onchange="handleNewThumbFile(event)"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Video Title</label>
+      <input class="form-input" type="text" id="newTitle" placeholder="Enter a title for this video"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="document.getElementById('addModal').style.display='none'">Cancel</button>
+      <button class="btn-gold" onclick="saveVideo()">Add to Vault</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden file input for avatar -->
+<input type="file" id="avatarFile" accept="image/*" style="display:none" onchange="handleAvatarFile(event)"/>
+
+<!-- Hidden file input for card thumbnail change -->
+<input type="file" id="cardThumbFile" accept="image/*" style="display:none" onchange="handleCardThumbFile(event)"/>
+
+<!-- VIDEO PLAYER MODAL -->
+<div id="playerModal" onclick="closePlayer(event)">
+  <button class="player-close" onclick="closePlayerBtn()">✕</button>
+  <div class="player-title-bar" id="playerTitle"></div>
+  <div class="player-frame-wrap" id="playerFrame"></div>
+  <div class="player-hint">Press Esc or click outside to close</div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────
+const ADMIN_PIN = '1234'; // ← Change this PIN!
+const LS_KEY = 'syberhack_store';
+const LS_AVATAR = 'syberhack_avatar';
+
+// ─── STATE ────────────────────────────────────
+let isAdmin = false;
+let currentCat = null;
+let pinEntry = '';
+let cardThumbTarget = null;
+let newThumbDataUrl = null;
+const meta = {
+  youtube:{icon:'▶',label:'YouTube',cls:'yt'},
+  facebook:{icon:'𝓕',label:'Facebook',cls:'fb'},
+  tiktok:{icon:'♪',label:'TikTok',cls:'tt'}
+};
+
+// ─── PERSISTENCE ──────────────────────────────
+function loadStore(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(raw){
+      const parsed=JSON.parse(raw);
+      // Reset editing flag on load
+      ['youtube','facebook','tiktok'].forEach(c=>{
+        if(parsed[c])parsed[c].forEach(v=>v.editing=false);
+      });
+      return parsed;
+    }
+  }catch(e){}
+  return {youtube:[],facebook:[],tiktok:[]};
+}
+function persist(){
+  try{
+    // Strip editing flag before saving to keep storage clean
+    const toSave={};
+    ['youtube','facebook','tiktok'].forEach(c=>{
+      toSave[c]=store[c].map(v=>({...v,editing:false}));
+    });
+    localStorage.setItem(LS_KEY,JSON.stringify(toSave));
+  }catch(e){
+    toast('⚠️ Storage full — some data may not save');
+  }
+}
+
+const store = loadStore();
+
+// Load saved avatar
+(()=>{
+  const saved=localStorage.getItem(LS_AVATAR);
+  if(saved){
+    const w=document.getElementById('avatarWrap');
+    w.innerHTML=`<img src="${saved}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)"/>`;
+  }
+})();
+
+// ─── SIGNUP BANNER ────────────────────────────
+if(!localStorage.getItem('vc_signup')){
+  setTimeout(()=>document.getElementById('signupBanner').style.display='block',2500);
+}
+function doSignup(){
+  const e=document.getElementById('signupEmail').value.trim();
+  if(!e||!e.includes('@'))return toast('Please enter a valid email ✉️');
+  localStorage.setItem('vc_signup','done');
+  document.getElementById('signupBanner').style.display='none';
+  toast("🎉 You're in! Welcome to SyberHack.");
+}
+function dismissBanner(){
+  localStorage.setItem('vc_signup','dismissed');
+  document.getElementById('signupBanner').style.display='none';
+}
+
+// ─── PIN MODAL ────────────────────────────────
+function openPinModal(){
+  if(isAdmin){logout();return;}
+  pinEntry='';updatePinDisplay();
+  document.getElementById('pinModal').style.display='flex';
+}
+function closePinOverlay(e){if(e.target.id==='pinModal'){document.getElementById('pinModal').style.display='none';pinEntry='';}}
+function pinKey(k){
+  if(pinEntry.length>=4)return;
+  pinEntry+=k;updatePinDisplay();
+  if(pinEntry.length===4)setTimeout(checkPin,120);
+}
+function pinBackspace(){pinEntry=pinEntry.slice(0,-1);updatePinDisplay();}
+function updatePinDisplay(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('pd'+i);
+    d.classList.remove('filled','err');
+    if(i<pinEntry.length)d.classList.add('filled');
+  }
+}
+function checkPin(){
+  if(pinEntry===ADMIN_PIN){
+    isAdmin=true;
+    document.getElementById('pinModal').style.display='none';
+    document.getElementById('pinBtn').classList.add('active');
+    document.getElementById('pinIcon').textContent='★';
+    document.getElementById('pinLabel').textContent='Logout';
+    document.getElementById('adminChip').classList.add('visible');
+    document.getElementById('avatarWrap').classList.add('admin-can');
+    if(currentCat)renderGrid(currentCat);
+    document.getElementById('addBtn').style.display='flex';
+    toast('🔓 Admin unlocked');
+  } else {
+    for(let i=0;i<4;i++)document.getElementById('pd'+i).classList.add('err');
+    setTimeout(()=>{pinEntry='';updatePinDisplay();},600);
+    toast('❌ Wrong PIN');
+  }
+}
+function logout(){
+  isAdmin=false;
+  document.getElementById('pinBtn').classList.remove('active');
+  document.getElementById('pinIcon').textContent='⬡';
+  document.getElementById('pinLabel').textContent='Admin';
+  document.getElementById('adminChip').classList.remove('visible');
+  document.getElementById('avatarWrap').classList.remove('admin-can');
+  document.getElementById('addBtn').style.display='none';
+  if(currentCat)renderGrid(currentCat);
+  toast('🔒 Logged out');
+}
+
+// ─── AVATAR ───────────────────────────────────
+function handleAvatarClick(){
+  if(!isAdmin)return;
+  document.getElementById('avatarFile').click();
+}
+function handleAvatarFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const src=ev.target.result;
+    const w=document.getElementById('avatarWrap');
+    w.innerHTML=`<img src="${src}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)"/>`;
+    if(isAdmin){w.classList.add('admin-can');w.onclick=handleAvatarClick;}
+    try{localStorage.setItem(LS_AVATAR,src);}catch(e){}
+    toast('🖼️ Profile picture updated');
+  };
+  r.readAsDataURL(f);
+}
+
+// ─── NAVIGATION ───────────────────────────────
+function openCat(cat){
+  currentCat=cat;
+  document.getElementById('home').style.display='none';
+  document.getElementById('catpage').style.display='block';
+  document.getElementById('pageIcon').textContent=meta[cat].icon;
+  const t=document.getElementById('pageTitle');
+  t.textContent=meta[cat].label;
+  t.style.color=`var(--${meta[cat].cls})`;
+  document.getElementById('addBtn').style.display=isAdmin?'flex':'none';
+  renderGrid(cat);
+}
+function goHome(){
+  currentCat=null;
+  closePlayerBtn();
+  document.getElementById('catpage').style.display='none';
+  document.getElementById('home').style.display='flex';
+  updateCounts();
+}
+function updateCounts(){
+  ['youtube','facebook','tiktok'].forEach(c=>{
+    const n=store[c].length;
+    document.getElementById('cnt-'+c).textContent=n+' video'+(n===1?'':'s');
+  });
+}
+
+// ─── THUMBNAIL HELPERS ────────────────────────
+function ytId(url){
+  const m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/))([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+function ytThumb(url){
+  const id=ytId(url);
+  return id?`https://img.youtube.com/vi/${id}/hqdefault.jpg`:null;
+}
+
+// ─── VIDEO EMBED BUILDER ──────────────────────
+// Returns {type:'embed', html} or {type:'external', url, platform}
+function buildEmbed(url){
+  // ── YouTube ──
+  const yid=ytId(url);
+  if(yid){
+    return {
+      type:'embed',
+      html:`<iframe
+        src="https://www.youtube.com/embed/${yid}?autoplay=1&rel=0&modestbranding=1"
+        allowfullscreen
+        allow="autoplay; encrypted-media; picture-in-picture; web-share"
+        style="width:100%;height:100%;border:none;"
+      ></iframe>`
+    };
+  }
+
+  // ── Facebook ──
+  if(/facebook\.com|fb\.watch/.test(url)){
+    // Facebook's oEmbed iframe — works for public videos
+    const fbSrc=`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true&allowfullscreen=true`;
+    return {
+      type:'embed',
+      html:`<iframe
+        src="${fbSrc}"
+        allowfullscreen
+        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+        style="width:100%;height:100%;border:none;"
+      ></iframe>`
+    };
+  }
+
+  // ── TikTok ──
+  if(/tiktok\.com/.test(url)){
+    // Extract video ID for TikTok embed
+    const tm=url.match(/\/video\/(\d+)/);
+    if(tm){
+      return {
+        type:'embed',
+        html:`<iframe
+          src="https://www.tiktok.com/embed/v2/${tm[1]}"
+          allowfullscreen
+          allow="autoplay; encrypted-media"
+          style="width:100%;height:100%;border:none;"
+        ></iframe>`
+      };
+    }
+    return {type:'external',url,platform:'TikTok'};
+  }
+
+  // ── Fallback: open externally ──
+  const platform=/youtube|youtu\.be/.test(url)?'YouTube':/facebook|fb\.watch/.test(url)?'Facebook':/tiktok/.test(url)?'TikTok':'the platform';
+  return {type:'external',url,platform};
+}
+
+// ─── PLAYER MODAL ─────────────────────────────
+function openPlayer(url,title){
+  if(!url)return;
+  const modal=document.getElementById('playerModal');
+  const frame=document.getElementById('playerFrame');
+  document.getElementById('playerTitle').textContent=title||'';
+  const embed=buildEmbed(url);
+  if(embed.type==='embed'){
+    frame.innerHTML=embed.html;
+  } else {
+    frame.innerHTML=`<div class="player-fallback">
+      <div style="font-size:3rem">🎬</div>
+      <div style="margin-bottom:4px">This video can't be embedded directly.</div>
+      <a class="player-open-link" href="${url}" target="_blank" rel="noopener">↗ Watch on ${embed.platform}</a>
+    </div>`;
+  }
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closePlayer(e){
+  if(e&&e.target!==document.getElementById('playerModal'))return;
+  closePlayerBtn();
+}
+function closePlayerBtn(){
+  document.getElementById('playerModal').classList.remove('open');
+  document.getElementById('playerFrame').innerHTML='';
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayerBtn();});
+
+// ─── ADD VIDEO MODAL ──────────────────────────
+function openAddModal(){
+  document.getElementById('newUrl').value='';
+  document.getElementById('newTitle').value='';
+  document.getElementById('newThumbPrev').innerHTML='Thumbnail preview';
+  newThumbDataUrl=null;
+  resetThumbUploadArea();
+  document.getElementById('addModal').style.display='flex';
+  setTimeout(()=>document.getElementById('newUrl').focus(),100);
+}
+function closeAddOverlay(e){if(e.target.id==='addModal')document.getElementById('addModal').style.display='none';}
+function liveThumbPreview(){
+  if(newThumbDataUrl)return;
+  const url=document.getElementById('newUrl').value;
+  const t=ytThumb(url);
+  document.getElementById('newThumbPrev').innerHTML=t?`<img src="${t}">`:'Thumbnail preview';
+}
+function handleNewThumbFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    newThumbDataUrl=ev.target.result;
+    const area=document.getElementById('newThumbUploadArea');
+    area.classList.add('has-img');
+    area.innerHTML=`<img src="${newThumbDataUrl}"/><button class="thumb-clear" onclick="clearNewThumb(event)">✕ Clear</button>`;
+    document.getElementById('newThumbPrev').innerHTML=`<img src="${newThumbDataUrl}">`;
+  };
+  r.readAsDataURL(f);
+}
+function clearNewThumb(e){
+  e.stopPropagation();newThumbDataUrl=null;
+  resetThumbUploadArea();liveThumbPreview();
+}
+function resetThumbUploadArea(){
+  const area=document.getElementById('newThumbUploadArea');
+  if(!area)return;
+  area.classList.remove('has-img');
+  area.innerHTML=`<div class="upload-label"><span class="upload-icon">🖼</span><span>Click to upload an image</span><span style="font-size:.75rem;color:var(--fog)">JPG, PNG, WEBP supported</span></div><input type="file" accept="image/*" id="newThumbFile" onchange="handleNewThumbFile(event)"/>`;
+}
+function saveVideo(){
+  const url=document.getElementById('newUrl').value.trim();
+  const title=document.getElementById('newTitle').value.trim()||'Untitled';
+  if(!url)return toast('Please enter a URL');
+  const thumb=newThumbDataUrl||ytThumb(url)||null;
+  store[currentCat].push({id:Date.now(),url,thumb,customThumb:!!newThumbDataUrl,title,ratings:[],userRating:0,editing:false});
+  document.getElementById('addModal').style.display='none';
+  persist(); // ← auto-save
+  renderGrid(currentCat);
+  updateCounts();
+  toast('✓ Video added & saved');
+}
+
+// ─── RENDER ───────────────────────────────────
+function renderGrid(cat){
+  const g=document.getElementById('vgrid');
+  if(!store[cat].length){
+    g.innerHTML=`<div class="empty"><div class="empty-icon">${meta[cat].icon}</div><p class="empty-text">${isAdmin?'No videos yet — click "Add Video" to start.':'Nothing here yet. Check back soon!'}</p></div>`;
+    return;
+  }
+  g.innerHTML=store[cat].map((v,i)=>cardHTML(v,i,cat)).join('');
+}
+function cardHTML(v,i,cat){
+  const cls=meta[cat].cls;
+  const avg=v.ratings.length?(v.ratings.reduce((a,b)=>a+b,0)/v.ratings.length).toFixed(1):null;
+  const stars=[1,2,3,4,5].map(s=>`<span class="star${s<=v.userRating?' lit':''}" onclick="rate('${cat}',${i},${s})">${s<=v.userRating?'★':'☆'}</span>`).join('');
+  // Safe encode URL for use in onclick attribute
+  const safeUrl=v.url.replace(/'/g,"\\'");
+  const safeTitle=v.title.replace(/'/g,"\\'");
+  return `<div class="vcard ${cls}">
+    <div class="thumb-wrap">
+      ${v.thumb?`<img src="${v.thumb}" onerror="this.parentNode.innerHTML='<div class=thumb-ph>🎬</div>'">`:'<div class="thumb-ph">🎬</div>'}
+      <div class="play-overlay" onclick="openPlayer('${safeUrl}','${safeTitle}')">
+        <div class="play-circle">▶</div>
+      </div>
+      ${isAdmin?`<button class="change-thumb-btn" onclick="triggerCardThumb('${cat}',${i},event)">🖼 Change</button>`:''}
+    </div>
+    <div class="vcard-body">
+      ${v.editing&&isAdmin
+        ?`<input class="edit-title" id="et-${v.id}" value="${esc(v.title)}" placeholder="Video title" oninput="autoSaveEdit('${cat}',${i})"/>
+           <input class="edit-url" id="eu-${v.id}" value="${esc(v.url)}" placeholder="Video URL" oninput="autoSaveEditUrl('${cat}',${i})"/>`
+        :`<div class="vcard-title" style="cursor:pointer" onclick="openPlayer('${safeUrl}','${safeTitle}')">${esc(v.title)}</div>
+          <a class="vlink" href="${esc(v.url)}" target="_blank" rel="noopener">↗ Open on platform</a>`}
+      <div class="stars-row">${stars}<span class="rating-info" style="margin-left:6px">${avg?`${avg} (${v.ratings.length})`:''}</span></div>
+      ${!avg?`<div class="rating-info">Be the first to rate</div>`:''}
+      ${isAdmin?`<div class="admin-row">
+        ${v.editing
+          ?`<button class="save-btn" onclick="commitEdit('${cat}',${i})">✓ Done</button>`
+          :`<button class="edit-btn" onclick="toggleEdit('${cat}',${i})">✏ Edit</button>`}
+        <button class="del-btn" onclick="delVideo('${cat}',${i})">✕</button>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+// ─── VIDEO ACTIONS ────────────────────────────
+function rate(cat,i,s){
+  store[cat][i].userRating=s;
+  store[cat][i].ratings.push(s);
+  persist(); // auto-save rating
+  renderGrid(cat);
+}
+function toggleEdit(cat,i){
+  store[cat][i].editing=!store[cat][i].editing;
+  renderGrid(cat);
+}
+
+// Live auto-save as the admin types in edit fields
+let saveTimer=null;
+function scheduleAutoSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{persist();showSavedIndicator();},800);
+}
+function autoSaveEdit(cat,i){
+  const v=store[cat][i];
+  const el=document.getElementById('et-'+v.id);
+  if(el)v.title=el.value;
+  scheduleAutoSave();
+}
+function autoSaveEditUrl(cat,i){
+  const v=store[cat][i];
+  const el=document.getElementById('eu-'+v.id);
+  if(el){
+    v.url=el.value;
+    if(!v.customThumb){
+      const t=ytThumb(el.value);
+      if(t)v.thumb=t;
+    }
+  }
+  scheduleAutoSave();
+}
+function commitEdit(cat,i){
+  // Final save and close edit mode
+  const v=store[cat][i];
+  const titleEl=document.getElementById('et-'+v.id);
+  const urlEl=document.getElementById('eu-'+v.id);
+  if(titleEl)v.title=titleEl.value.trim()||v.title;
+  if(urlEl){
+    v.url=urlEl.value.trim()||v.url;
+    if(!v.customThumb)v.thumb=ytThumb(v.url)||v.thumb;
+  }
+  v.editing=false;
+  persist(); // auto-save on done
+  renderGrid(cat);
+  toast('✓ Saved');
+}
+
+function showSavedIndicator(){
+  // Subtle "auto-saved" flash — update the admin chip briefly
+  const chip=document.getElementById('adminChip');
+  const prev=chip.textContent;
+  chip.textContent='✓ Saved';
+  setTimeout(()=>chip.textContent='★ ADMIN',1200);
+}
+
+// Change thumb on existing card — file upload
+function triggerCardThumb(cat,i,e){
+  e.stopPropagation();
+  cardThumbTarget={cat,i};
+  document.getElementById('cardThumbFile').value='';
+  document.getElementById('cardThumbFile').click();
+}
+function handleCardThumbFile(e){
+  const f=e.target.files[0];
+  if(!f||!cardThumbTarget)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const {cat,i}=cardThumbTarget;
+    store[cat][i].thumb=ev.target.result;
+    store[cat][i].customThumb=true;
+    persist(); // auto-save thumbnail
+    renderGrid(cat);
+    toast('🖼 Thumbnail updated & saved');
+    cardThumbTarget=null;
+  };
+  r.readAsDataURL(f);
+}
+function delVideo(cat,i){
+  if(!confirm('Remove this video from the vault?'))return;
+  store[cat].splice(i,1);
+  persist(); // auto-save deletion
+  renderGrid(cat);
+  updateCounts();
+  toast('🗑 Removed');
+}
+
+// ─── UTIL ─────────────────────────────────────
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function toast(msg){
+  const el=document.createElement('div');
+  el.className='toast';el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .4s';setTimeout(()=>el.remove(),400);},2800);
+}
+updateCounts();
+</script>
+</body>
+</html> 
